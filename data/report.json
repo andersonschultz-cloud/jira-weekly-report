@@ -1,0 +1,224 @@
+{
+  "meta": {
+    "generated_at": "2025-01-17T20:00:00+00:00",
+    "jira_base_url": "https://jira.suaempresa.com.br",
+    "component": "infraestrutura - aplicações core e crédito",
+    "jql_week": "component = \"infraestrutura - aplicações core e crédito\" AND created >= -7d ORDER BY priority ASC",
+    "jql_open": "component = \"infraestrutura - aplicações core e crédito\" AND statusCategory != Done ORDER BY priority ASC"
+  },
+  "summary": {
+    "total_week": 12,
+    "resolved_week": 7,
+    "open_total": 8,
+    "critical_open": 2,
+    "incidents_week": 3
+  },
+  "week_issues": [
+    {
+      "key": "INFRA-1042",
+      "summary": "Indisponibilidade intermitente no serviço de crédito consignado",
+      "status": "Em andamento",
+      "statusCategory": "In Progress",
+      "priority": "Highest",
+      "type": "Incident",
+      "assignee": "Carlos Schlabitz",
+      "reporter": "Monitor Automático",
+      "created": "2025-01-13T08:15:00.000+0000",
+      "updated": "2025-01-17T16:30:00.000+0000",
+      "resolved": null,
+      "labels": ["sla", "core-banking"],
+      "url": "https://jira.suaempresa.com.br/browse/INFRA-1042"
+    },
+    {
+      "key": "INFRA-1041",
+      "summary": "Lentidão no processamento de propostas - OSB timeout",
+      "status": "Resolvido",
+      "statusCategory": "Done",
+      "priority": "High",
+      "type": "Incident",
+      "assignee": "Eduardo Vargas",
+      "reporter": "Anderson Schultz",
+      "created": "2025-01-13T10:00:00.000+0000",
+      "updated": "2025-01-13T14:00:00.000+0000",
+      "resolved": "2025-01-13T14:00:00.000+0000",
+      "labels": ["osb", "performance"],
+      "url": "https://jira.suaempresa.com.br/browse/INFRA-1041"
+    },
+    {
+      "key": "INFRA-1039",
+      "summary": "Atualização de certificado SSL - ambiente de produção",
+      "status": "Em andamento",
+      "statusCategory": "In Progress",
+      "priority": "High",
+      "type": "Event",
+      "assignee": "Anderson Schultz",
+      "reporter": "Anderson Schultz",
+      "created": "2025-01-12T09:00:00.000+0000",
+      "updated": "2025-01-17T10:00:00.000+0000",
+      "resolved": null,
+      "labels": ["segurança", "certificado"],
+      "url": "https://jira.suaempresa.com.br/browse/INFRA-1039"
+    },
+    {
+      "key": "INFRA-1038",
+      "summary": "Deploy WebLogic 14.1.1 - cluster de aplicações core",
+      "status": "Concluído",
+      "statusCategory": "Done",
+      "priority": "Medium",
+      "type": "Change",
+      "assignee": "Carlos Schlabitz",
+      "reporter": "Anderson Schultz",
+      "created": "2025-01-11T08:00:00.000+0000",
+      "updated": "2025-01-15T18:00:00.000+0000",
+      "resolved": "2025-01-15T18:00:00.000+0000",
+      "labels": ["weblogic", "deploy"],
+      "url": "https://jira.suaempresa.com.br/browse/INFRA-1038"
+    },
+    {
+      "key": "INFRA-1037",
+      "summary": "Revisão de capacidade - banco Oracle cluster produção",
+      "status": "A fazer",
+      "statusCategory": "To Do",
+      "priority": "Medium",
+      "type": "Task",
+      "assignee": "Não atribuído",
+      "reporter": "Anderson Schultz",
+      "created": "2025-01-11T11:00:00.000+0000",
+      "updated": "2025-01-11T11:00:00.000+0000",
+      "resolved": null,
+      "labels": ["oracle", "capacity"],
+      "url": "https://jira.suaempresa.com.br/browse/INFRA-1037"
+    },
+    {
+      "key": "INFRA-1036",
+      "summary": "Falha na sincronização de cache Varnish",
+      "status": "Resolvido",
+      "statusCategory": "Done",
+      "priority": "Medium",
+      "type": "Incident",
+      "assignee": "Eduardo Vargas",
+      "reporter": "Monitor Automático",
+      "created": "2025-01-10T22:45:00.000+0000",
+      "updated": "2025-01-11T01:30:00.000+0000",
+      "resolved": "2025-01-11T01:30:00.000+0000",
+      "labels": ["varnish", "cache"],
+      "url": "https://jira.suaempresa.com.br/browse/INFRA-1036"
+    }
+  ],
+  "open_issues": [
+    {
+      "key": "INFRA-1042",
+      "summary": "Indisponibilidade intermitente no serviço de crédito consignado",
+      "status": "Em andamento",
+      "statusCategory": "In Progress",
+      "priority": "Highest",
+      "type": "Incident",
+      "assignee": "Carlos Schlabitz",
+      "reporter": "Monitor Automático",
+      "created": "2025-01-13T08:15:00.000+0000",
+      "updated": "2025-01-17T16:30:00.000+0000",
+      "resolved": null,
+      "labels": ["sla", "core-banking"],
+      "url": "https://jira.suaempresa.com.br/browse/INFRA-1042"
+    },
+    {
+      "key": "INFRA-1039",
+      "summary": "Atualização de certificado SSL - ambiente de produção",
+      "status": "Em andamento",
+      "statusCategory": "In Progress",
+      "priority": "High",
+      "type": "Event",
+      "assignee": "Anderson Schultz",
+      "reporter": "Anderson Schultz",
+      "created": "2025-01-12T09:00:00.000+0000",
+      "updated": "2025-01-17T10:00:00.000+0000",
+      "resolved": null,
+      "labels": ["segurança", "certificado"],
+      "url": "https://jira.suaempresa.com.br/browse/INFRA-1039"
+    },
+    {
+      "key": "INFRA-1037",
+      "summary": "Revisão de capacidade - banco Oracle cluster produção",
+      "status": "A fazer",
+      "statusCategory": "To Do",
+      "priority": "Medium",
+      "type": "Task",
+      "assignee": "Não atribuído",
+      "reporter": "Anderson Schultz",
+      "created": "2025-01-11T11:00:00.000+0000",
+      "updated": "2025-01-11T11:00:00.000+0000",
+      "resolved": null,
+      "labels": ["oracle", "capacity"],
+      "url": "https://jira.suaempresa.com.br/browse/INFRA-1037"
+    }
+  ],
+  "critical_recent": [
+    {
+      "key": "INFRA-1042",
+      "summary": "Indisponibilidade intermitente no serviço de crédito consignado",
+      "status": "Em andamento",
+      "statusCategory": "In Progress",
+      "priority": "Highest",
+      "type": "Incident",
+      "assignee": "Carlos Schlabitz",
+      "reporter": "Monitor Automático",
+      "created": "2025-01-13T08:15:00.000+0000",
+      "updated": "2025-01-17T16:30:00.000+0000",
+      "resolved": null,
+      "labels": ["sla", "core-banking"],
+      "url": "https://jira.suaempresa.com.br/browse/INFRA-1042"
+    },
+    {
+      "key": "INFRA-1039",
+      "summary": "Atualização de certificado SSL - ambiente de produção",
+      "status": "Em andamento",
+      "statusCategory": "In Progress",
+      "priority": "High",
+      "type": "Event",
+      "assignee": "Anderson Schultz",
+      "reporter": "Anderson Schultz",
+      "created": "2025-01-12T09:00:00.000+0000",
+      "updated": "2025-01-17T10:00:00.000+0000",
+      "resolved": null,
+      "labels": ["segurança", "certificado"],
+      "url": "https://jira.suaempresa.com.br/browse/INFRA-1039"
+    }
+  ],
+  "by_priority_week": {
+    "Highest": [{"key":"INFRA-1042","summary":"Indisponibilidade intermitente no serviço de crédito consignado","priority":"Highest","status":"Em andamento","type":"Incident","assignee":"Carlos Schlabitz","url":"https://jira.suaempresa.com.br/browse/INFRA-1042"}],
+    "High": [{"key":"INFRA-1041","summary":"Lentidão no processamento de propostas - OSB timeout","priority":"High","status":"Resolvido","type":"Incident","assignee":"Eduardo Vargas","url":"https://jira.suaempresa.com.br/browse/INFRA-1041"},{"key":"INFRA-1039","summary":"Atualização de certificado SSL - ambiente de produção","priority":"High","status":"Em andamento","type":"Event","assignee":"Anderson Schultz","url":"https://jira.suaempresa.com.br/browse/INFRA-1039"}],
+    "Medium": [{"key":"INFRA-1038","summary":"Deploy WebLogic 14.1.1 - cluster de aplicações core","priority":"Medium","status":"Concluído","type":"Change","assignee":"Carlos Schlabitz","url":"https://jira.suaempresa.com.br/browse/INFRA-1038"},{"key":"INFRA-1037","summary":"Revisão de capacidade - banco Oracle cluster produção","priority":"Medium","status":"A fazer","type":"Task","assignee":"Não atribuído","url":"https://jira.suaempresa.com.br/browse/INFRA-1037"},{"key":"INFRA-1036","summary":"Falha na sincronização de cache Varnish","priority":"Medium","status":"Resolvido","type":"Incident","assignee":"Eduardo Vargas","url":"https://jira.suaempresa.com.br/browse/INFRA-1036"}]
+  },
+  "by_status_open": {
+    "Em andamento": [{"key":"INFRA-1042","summary":"Indisponibilidade intermitente no serviço de crédito consignado","priority":"Highest","status":"Em andamento","assignee":"Carlos Schlabitz","url":"https://jira.suaempresa.com.br/browse/INFRA-1042"},{"key":"INFRA-1039","summary":"Atualização de certificado SSL - ambiente de produção","priority":"High","status":"Em andamento","assignee":"Anderson Schultz","url":"https://jira.suaempresa.com.br/browse/INFRA-1039"}],
+    "A fazer": [{"key":"INFRA-1037","summary":"Revisão de capacidade - banco Oracle cluster produção","priority":"Medium","status":"A fazer","assignee":"Não atribuído","url":"https://jira.suaempresa.com.br/browse/INFRA-1037"}]
+  },
+  "by_type_week": {
+    "Incident": [{"key":"INFRA-1042"},{"key":"INFRA-1041"},{"key":"INFRA-1036"}],
+    "Event": [{"key":"INFRA-1039"}],
+    "Change": [{"key":"INFRA-1038"}],
+    "Task": [{"key":"INFRA-1037"}]
+  },
+  "assignee_stats": [
+    {"name": "Carlos Schlabitz", "count": 3},
+    {"name": "Eduardo Vargas", "count": 3},
+    {"name": "Anderson Schultz", "count": 4},
+    {"name": "Não atribuído", "count": 1}
+  ],
+  "risks": [
+    {
+      "level": "alto",
+      "message": "2 chamado(s) crítico(s) ou de alta prioridade ainda aberto(s).",
+      "items": ["INFRA-1042", "INFRA-1039"]
+    },
+    {
+      "level": "medio",
+      "message": "1 chamado(s) sem responsável atribuído.",
+      "items": ["INFRA-1037"]
+    }
+  ],
+  "recommended_actions": [
+    "🔴 Priorizar resolução: INFRA-1042, INFRA-1039",
+    "🟡 Revisar e atribuir: INFRA-1037"
+  ]
+}

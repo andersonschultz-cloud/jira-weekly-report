@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Weekly Ops Report — Infra Core & Crédito</title>
+<style>
+/* ─── Design tokens ─────────────────────────────────────────── */
+:root {
+  --navy:      #0D1B2A;
+  --navy-mid:  #162336;
+  --navy-soft: #1E3252;
+  --orange:    #E8620A;
+  --orange-lt: #F4842E;
+  --cyan:      #00C2D1;
+  --cyan-dim:  #00A3B0;
+  --white:     #F0F4F8;
+  --muted:     #8DA4BF;
+  --line:      rgba(255,255,255,0.07);
+
+  --red:    #E53935;
+  --amber:  #FB8C00;
+  --green:  #43A047;
+  --blue:   #1E88E5;
+
+  --font-head: 'Inter', 'Segoe UI', system-ui, sans-serif;
+  --r:    8px;
+  --r-lg: 14px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--navy);
+  color: var(--white);
+  font-family: var(--font-head);
+  font-size: 14px;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* ─── Loader ────────────────────────────────────────────────── */
+#loader {
+  position: fixed; inset: 0;
+  background: var(--navy);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 18px; z-index: 999;
+  transition: opacity .4s;
+}
+#loader .spinner {
+  width: 44px; height: 44px;
+  border: 3px solid var(--navy-soft);
+  border-top-color: var(--cyan);
+  border-radius: 50%;
+  animation: spin .8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+#loader p { color: var(--muted); font-size: 13px; }
+
+/* ─── Layout ────────────────────────────────────────────────── */
+.page {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 32px 24px 80px;
+}
+
+/* ─── Header ────────────────────────────────────────────────── */
+header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding-bottom: 28px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 32px;
+}
+.header-left { display: flex; align-items: center; gap: 16px; }
+.logo-mark {
+  width: 48px; height: 48px;
+  background: linear-gradient(135deg, var(--orange) 0%, var(--cyan) 100%);
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; font-weight: 900;
+  color: var(--navy); flex-shrink: 0;
+  letter-spacing: -1px;
+}
+.header-text h1 {
+  font-size: 18px; font-weight: 700;
+  color: var(--white); letter-spacing: -.3px;
+}
+.header-text .subtitle {
+  font-size: 12px; color: var(--muted);
+  margin-top: 2px;
+}
+.header-meta {
+  display: flex; flex-direction: column; align-items: flex-end; gap: 6px;
+}
+.badge-gen {
+  font-size: 11px; color: var(--muted);
+  background: var(--navy-soft);
+  padding: 4px 10px; border-radius: 20px;
+}
+.btn-group { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+button {
+  cursor: pointer; border: none; font-family: var(--font-head);
+  font-size: 12px; font-weight: 600; border-radius: var(--r);
+  padding: 8px 14px; transition: filter .15s, transform .1s;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+button:hover  { filter: brightness(1.12); }
+button:active { transform: scale(.97); }
+.btn-primary  { background: var(--orange); color: #fff; }
+.btn-outline  { background: var(--navy-soft); color: var(--white); border: 1px solid var(--line); }
+.btn-cyan     { background: var(--cyan-dim); color: var(--navy); }
+
+/* ─── Error state ───────────────────────────────────────────── */
+#error-state {
+  display: none;
+  background: rgba(229,57,53,.1);
+  border: 1px solid rgba(229,57,53,.3);
+  border-radius: var(--r-lg);
+  padding: 32px;
+  text-align: center;
+}
+#error-state .err-icon { font-size: 36px; margin-bottom: 12px; }
+#error-state h3 { color: var(--red); margin-bottom: 8px; }
+#error-state p  { color: var(--muted); font-size: 13px; }
+
+/* ─── KPI row ───────────────────────────────────────────────── */
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 14px;
+  margin-bottom: 32px;
+}
+.kpi-card {
+  background: var(--navy-mid);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: 20px 18px;
+  position: relative;
+  overflow: hidden;
+}
+.kpi-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: var(--accent, var(--cyan));
+}
+.kpi-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; }
+.kpi-value { font-size: 38px; font-weight: 800; color: var(--white); line-height: 1.1; margin: 6px 0 4px; }
+.kpi-sub   { font-size: 11px; color: var(--muted); }
+.kpi-alert { --accent: var(--red); }
+.kpi-warn  { --accent: var(--amber); }
+.kpi-ok    { --accent: var(--green); }
+.kpi-info  { --accent: var(--cyan); }
+
+/* ─── Section ───────────────────────────────────────────────── */
+section { margin-bottom: 36px; }
+.section-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 16px;
+}
+.section-title {
+  font-size: 13px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .8px;
+  color: var(--cyan);
+  display: flex; align-items: center; gap: 8px;
+}
+.section-title::before {
+  content: ''; width: 3px; height: 16px;
+  background: var(--orange);
+  border-radius: 2px; display: block;
+}
+
+/* ─── Issue table ───────────────────────────────────────────── */
+.issue-table { width: 100%; border-collapse: collapse; }
+.issue-table th {
+  text-align: left; font-size: 11px;
+  color: var(--muted); text-transform: uppercase;
+  letter-spacing: .5px; padding: 0 12px 10px;
+  border-bottom: 1px solid var(--line);
+}
+.issue-table td {
+  padding: 12px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+.issue-table tr:last-child td { border-bottom: none; }
+.issue-table tr:hover td { background: rgba(255,255,255,.025); }
+
+.issue-key {
+  font-size: 12px; font-weight: 700; color: var(--cyan);
+  text-decoration: none; white-space: nowrap;
+}
+.issue-key:hover { text-decoration: underline; }
+.issue-summary { font-size: 13px; color: var(--white); }
+.issue-meta    { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+/* priority badges */
+.prio {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 11px; font-weight: 600;
+  padding: 3px 8px; border-radius: 20px;
+  white-space: nowrap;
+}
+.prio-highest, .prio-critical { background: rgba(229,57,53,.15); color: var(--red); }
+.prio-high   { background: rgba(251,140,0,.15); color: var(--amber); }
+.prio-medium { background: rgba(30,136,229,.15); color: var(--blue); }
+.prio-low, .prio-lowest { background: rgba(141,164,191,.1); color: var(--muted); }
+
+/* status badges */
+.status {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 11px; font-weight: 600;
+  padding: 3px 8px; border-radius: 20px; white-space: nowrap;
+}
+.status-done    { background: rgba(67,160,71,.15); color: var(--green); }
+.status-inprog  { background: rgba(0,194,209,.12); color: var(--cyan); }
+.status-todo    { background: rgba(141,164,191,.1); color: var(--muted); }
+.status-blocked { background: rgba(229,57,53,.15); color: var(--red); }
+
+/* ─── Risks ─────────────────────────────────────────────────── */
+.risk-list { display: flex; flex-direction: column; gap: 10px; }
+.risk-item {
+  display: flex; gap: 12px; align-items: flex-start;
+  background: var(--navy-mid);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  padding: 14px 16px;
+}
+.risk-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+.risk-body { flex: 1; }
+.risk-msg  { font-size: 13px; color: var(--white); }
+.risk-keys { font-size: 11px; color: var(--muted); margin-top: 4px; }
+.risk-alto .risk-item  { border-color: rgba(229,57,53,.3); }
+.risk-medio .risk-item { border-color: rgba(251,140,0,.25); }
+
+/* ─── Actions ───────────────────────────────────────────────── */
+.action-list { display: flex; flex-direction: column; gap: 8px; }
+.action-item {
+  background: var(--navy-mid);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  padding: 12px 16px;
+  font-size: 13px;
+}
+
+/* ─── Assignee bars ─────────────────────────────────────────── */
+.assignee-list { display: flex; flex-direction: column; gap: 10px; }
+.assignee-row  { display: flex; align-items: center; gap: 12px; }
+.assignee-name { font-size: 13px; min-width: 160px; color: var(--white); }
+.bar-track {
+  flex: 1; height: 6px; background: var(--navy-soft);
+  border-radius: 3px; overflow: hidden;
+}
+.bar-fill {
+  height: 100%; border-radius: 3px;
+  background: linear-gradient(90deg, var(--cyan), var(--orange));
+  transition: width .6s ease;
+}
+.assignee-count { font-size: 12px; color: var(--muted); min-width: 24px; text-align: right; }
+
+/* ─── Priority grid ─────────────────────────────────────────── */
+.prio-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+.prio-block {
+  background: var(--navy-mid);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  padding: 14px;
+}
+.prio-block-title { margin-bottom: 10px; }
+.prio-issue-item {
+  font-size: 12px; color: var(--muted);
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+  display: flex; gap: 8px;
+}
+.prio-issue-item:last-child { border-bottom: none; }
+.prio-issue-key { color: var(--cyan); font-weight: 700; white-space: nowrap; }
+
+/* ─── Empty state ───────────────────────────────────────────── */
+.empty {
+  padding: 28px; text-align: center;
+  background: var(--navy-mid);
+  border: 1px dashed var(--line);
+  border-radius: var(--r);
+  color: var(--muted); font-size: 13px;
+}
+
+/* ─── Footer ────────────────────────────────────────────────── */
+footer {
+  margin-top: 48px; padding-top: 20px;
+  border-top: 1px solid var(--line);
+  display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+  font-size: 11px; color: var(--muted);
+}
+
+/* ─── Toast ─────────────────────────────────────────────────── */
+.toast {
+  position: fixed; bottom: 28px; right: 28px;
+  background: var(--navy-soft);
+  border: 1px solid var(--cyan);
+  color: var(--white);
+  padding: 12px 20px; border-radius: var(--r);
+  font-size: 13px;
+  transform: translateY(100px); opacity: 0;
+  transition: all .3s;
+  z-index: 9999;
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+
+/* ─── Responsive ────────────────────────────────────────────── */
+@media (max-width: 640px) {
+  header { flex-direction: column; }
+  .header-meta { align-items: flex-start; }
+  .kpi-row { grid-template-columns: repeat(2, 1fr); }
+  .issue-table .col-assignee { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- Loader -->
+<div id="loader">
+  <div class="spinner"></div>
+  <p>Carregando relatório…</p>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<div class="page" id="app" style="display:none">
+
+  <!-- ─── HEADER ──────────────────────────────────────── -->
+  <header>
+    <div class="header-left">
+      <div class="logo-mark">S</div>
+      <div class="header-text">
+        <h1>Weekly Ops Report</h1>
+        <div class="subtitle" id="hdr-subtitle">Infra • Aplicações Core &amp; Crédito</div>
+      </div>
+    </div>
+    <div class="header-meta">
+      <span class="badge-gen" id="hdr-generated">—</span>
+      <div class="btn-group">
+        <button class="btn-outline" onclick="copyMarkdown()">📋 Copiar Markdown</button>
+        <button class="btn-cyan"    onclick="exportHTML()">⬇ Exportar HTML</button>
+        <button class="btn-primary" onclick="location.reload()">↻ Atualizar</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Error state -->
+  <div id="error-state">
+    <div class="err-icon">⚠️</div>
+    <h3 id="err-title">Falha ao carregar relatório</h3>
+    <p id="err-msg">Verifique se o arquivo data/report.json existe e está acessível.</p>
+  </div>
+
+  <!-- ─── KPI STRIP ────────────────────────────────────── -->
+  <div class="kpi-row" id="kpi-row"></div>
+
+  <!-- ─── RESUMO DA SEMANA ─────────────────────────────── -->
+  <section id="sec-summary">
+    <div class="section-header">
+      <h2 class="section-title">Resumo da Semana</h2>
+    </div>
+    <div id="week-summary-grid" class="prio-grid"></div>
+  </section>
+
+  <!-- ─── PRINCIPAIS INCIDENTES / EVENTOS ─────────────── -->
+  <section id="sec-incidents">
+    <div class="section-header">
+      <h2 class="section-title">Principais Incidentes &amp; Eventos</h2>
+      <span id="badge-critical" style="font-size:12px;color:var(--muted)"></span>
+    </div>
+    <div id="incidents-wrap"></div>
+  </section>
+
+  <!-- ─── PENDÊNCIAS ABERTAS ───────────────────────────── -->
+  <section id="sec-open">
+    <div class="section-header">
+      <h2 class="section-title">Pendências Abertas</h2>
+      <span id="badge-open" style="font-size:12px;color:var(--muted)"></span>
+    </div>
+    <div id="open-wrap"></div>
+  </section>
+
+  <!-- ─── DISTRIBUIÇÃO ─────────────────────────────────── -->
+  <section id="sec-dist">
+    <div class="section-header">
+      <h2 class="section-title">Distribuição por Prioridade — Semana</h2>
+    </div>
+    <div id="prio-dist"></div>
+  </section>
+
+  <!-- ─── RESPONSÁVEIS ─────────────────────────────────── -->
+  <section id="sec-assignees">
+    <div class="section-header">
+      <h2 class="section-title">Chamados em Aberto por Responsável</h2>
+    </div>
+    <div id="assignees-wrap" class="assignee-list"></div>
+  </section>
+
+  <!-- ─── RISCOS & ATENÇÕES ────────────────────────────── -->
+  <section id="sec-risks">
+    <div class="section-header">
+      <h2 class="section-title">Riscos &amp; Atenções</h2>
+    </div>
+    <div id="risks-wrap" class="risk-list"></div>
+  </section>
+
+  <!-- ─── AÇÕES RECOMENDADAS ───────────────────────────── -->
+  <section id="sec-actions">
+    <div class="section-header">
+      <h2 class="section-title">Ações Recomendadas</h2>
+    </div>
+    <div id="actions-wrap" class="action-list"></div>
+  </section>
+
+  <footer>
+    <span>Sicredi — Infra Aplicações Core &amp; Crédito</span>
+    <span id="footer-gen">—</span>
+  </footer>
+
+</div><!-- /#app -->
+
+<script>
+// ─── Helpers ──────────────────────────────────────────────────
+const $ = id => document.getElementById(id);
+function el(tag, cls, html) {
+  const e = document.createElement(tag);
+  if (cls)  e.className = cls;
+  if (html !== undefined) e.innerHTML = html;
+  return e;
+}
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+function formatDate(iso) {
+  if (!iso) return '—';
+  try {
+    return new Intl.DateTimeFormat('pt-BR', {
+      day:'2-digit', month:'2-digit', year:'numeric',
+      hour:'2-digit', minute:'2-digit'
+    }).format(new Date(iso));
+  } catch { return iso; }
+}
+
+function prioClass(p) {
+  const m = { Highest:'highest', Critical:'critical', High:'high', Medium:'medium', Low:'low', Lowest:'lowest' };
+  return 'prio prio-' + (m[p] || 'medium');
+}
+function prioEmoji(p) {
+  const m = { Highest:'🔴', Critical:'🔴', High:'🟠', Medium:'🔵', Low:'⚪', Lowest:'⚪' };
+  return m[p] || '⚪';
+}
+function statusClass(s) {
+  const l = (s||'').toLowerCase();
+  if (l.includes('done') || l.includes('resolvido') || l.includes('concluído') || l.includes('fechado')) return 'status status-done';
+  if (l.includes('progress') || l.includes('andamento'))  return 'status status-inprog';
+  if (l.includes('block') || l.includes('bloqueado'))     return 'status status-blocked';
+  return 'status status-todo';
+}
+
+// ─── Issue table builder ───────────────────────────────────────
+function buildIssueTable(issues, maxRows) {
+  if (!issues || issues.length === 0)
+    return `<div class="empty">Nenhum chamado encontrado neste período.</div>`;
+
+  const rows = maxRows ? issues.slice(0, maxRows) : issues;
+  let html = `
+    <table class="issue-table">
+      <thead><tr>
+        <th>Chamado</th>
+        <th>Descrição</th>
+        <th>Prioridade</th>
+        <th>Status</th>
+        <th class="col-assignee">Responsável</th>
+        <th>Criado em</th>
+      </tr></thead><tbody>`;
+
+  for (const i of rows) {
+    html += `<tr>
+      <td><a class="issue-key" href="${i.url}" target="_blank">${i.key}</a></td>
+      <td>
+        <div class="issue-summary">${i.summary}</div>
+        ${i.labels&&i.labels.length ? `<div class="issue-meta">${i.labels.map(l=>`<code>${l}</code>`).join(' ')}</div>` : ''}
+      </td>
+      <td><span class="${prioClass(i.priority)}">${prioEmoji(i.priority)} ${i.priority}</span></td>
+      <td><span class="${statusClass(i.status)}">${i.status}</span></td>
+      <td class="col-assignee" style="font-size:12px;color:var(--muted)">${i.assignee}</td>
+      <td style="font-size:12px;color:var(--muted);white-space:nowrap">${formatDate(i.created)}</td>
+    </tr>`;
+  }
+  html += `</tbody></table>`;
+  if (maxRows && issues.length > maxRows)
+    html += `<p style="font-size:12px;color:var(--muted);margin-top:10px;padding-left:12px">… e mais ${issues.length - maxRows} chamado(s).</p>`;
+  return html;
+}
+
+// ─── Main render ──────────────────────────────────────────────
+function render(d) {
+  const s = d.summary;
+  const gen = new Date(d.meta.generated_at);
+  const genFmt = new Intl.DateTimeFormat('pt-BR', {
+    day:'2-digit', month:'2-digit', year:'numeric',
+    hour:'2-digit', minute:'2-digit'
+  }).format(gen);
+
+  $('hdr-generated').textContent = `Atualizado em ${genFmt}`;
+  $('footer-gen').textContent    = `Gerado automaticamente • ${genFmt}`;
+
+  // ── KPI strip ────────────────────────────────────────────────
+  const kpis = [
+    { label:'Chamados na Semana',   value: s.total_week,     sub: `${s.resolved_week} resolvidos`, cls:'kpi-info' },
+    { label:'Em Aberto',            value: s.open_total,     sub: 'total no componente',            cls: s.open_total > 10 ? 'kpi-warn' : 'kpi-ok' },
+    { label:'Críticos / Urgentes',  value: s.critical_open,  sub: 'ainda abertos',                  cls: s.critical_open > 0 ? 'kpi-alert' : 'kpi-ok' },
+    { label:'Incidentes na Semana', value: s.incidents_week, sub: 'incidentes & bugs',              cls: s.incidents_week > 2 ? 'kpi-warn' : 'kpi-ok' },
+    { label:'Taxa de Resolução',
+      value: s.total_week > 0 ? Math.round((s.resolved_week / s.total_week) * 100) + '%' : '—',
+      sub: 'da semana', cls: 'kpi-ok' },
+  ];
+  $('kpi-row').innerHTML = kpis.map(k => `
+    <div class="kpi-card ${k.cls}">
+      <div class="kpi-label">${k.label}</div>
+      <div class="kpi-value">${k.value}</div>
+      <div class="kpi-sub">${k.sub}</div>
+    </div>`).join('');
+
+  // ── Resumo da semana — grid de tipos ─────────────────────────
+  const byType = d.by_type_week || {};
+  let sumHtml = '';
+  const typeIcons = { Incident:'🚨', Bug:'🐛', Event:'📅', Change:'🔧', Task:'📋', Problem:'⚠️' };
+  for (const [type, list] of Object.entries(byType)) {
+    const arr = Array.isArray(list) ? list : [];
+    sumHtml += `
+      <div class="prio-block">
+        <div class="prio-block-title">
+          <span style="font-size:13px;font-weight:700">${typeIcons[type]||'📄'} ${type} <span style="color:var(--muted);font-weight:400">(${arr.length})</span></span>
+        </div>
+        ${arr.slice(0,4).map(i => `
+          <div class="prio-issue-item">
+            <span class="prio-issue-key">${i.key}</span>
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${i.summary||''}</span>
+          </div>`).join('')}
+        ${arr.length > 4 ? `<div style="font-size:11px;color:var(--muted);margin-top:6px">+${arr.length-4} mais</div>` : ''}
+      </div>`;
+  }
+  $('week-summary-grid').innerHTML = sumHtml || `<div class="empty">Nenhum chamado na semana.</div>`;
+
+  // ── Incidentes & eventos críticos ────────────────────────────
+  const criticals = d.critical_recent || [];
+  $('badge-critical').textContent = `${criticals.length} chamado(s) crítico(s) recentes`;
+  $('incidents-wrap').innerHTML = buildIssueTable(criticals, 8);
+
+  // ── Pendências abertas ────────────────────────────────────────
+  const open = d.open_issues || [];
+  $('badge-open').textContent = `${open.length} aberto(s)`;
+  $('open-wrap').innerHTML = buildIssueTable(open, 12);
+
+  // ── Distribuição por prioridade ───────────────────────────────
+  const byPrio = d.by_priority_week || {};
+  const pColors = { Highest:'var(--red)', Critical:'var(--red)', High:'var(--amber)', Medium:'var(--blue)', Low:'var(--muted)', Lowest:'var(--muted)' };
+  let pdHtml = '<div class="prio-grid">';
+  for (const [prio, list] of Object.entries(byPrio)) {
+    const arr = Array.isArray(list) ? list : [];
+    pdHtml += `
+      <div class="prio-block" style="border-top:3px solid ${pColors[prio]||'var(--cyan)'}">
+        <div class="prio-block-title">
+          <span class="${prioClass(prio)}">${prioEmoji(prio)} ${prio}</span>
+          <span style="float:right;color:var(--muted);font-size:12px">${arr.length} chamado(s)</span>
+        </div>
+        ${arr.slice(0,5).map(i => `
+          <div class="prio-issue-item">
+            <span class="prio-issue-key">${i.key}</span>
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${i.summary||''}</span>
+          </div>`).join('')}
+        ${arr.length > 5 ? `<div style="font-size:11px;color:var(--muted);margin-top:6px">+${arr.length-5} mais</div>` : ''}
+      </div>`;
+  }
+  pdHtml += '</div>';
+  $('prio-dist').innerHTML = pdHtml || `<div class="empty">Sem dados de prioridade.</div>`;
+
+  // ── Responsáveis ──────────────────────────────────────────────
+  const assignees = d.assignee_stats || [];
+  const maxCount  = Math.max(1, ...assignees.map(a => a.count));
+  $('assignees-wrap').innerHTML = assignees.length === 0
+    ? `<div class="empty">Sem responsáveis identificados.</div>`
+    : assignees.map(a => `
+        <div class="assignee-row">
+          <span class="assignee-name">${a.name}</span>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:${(a.count/maxCount*100).toFixed(1)}%"></div>
+          </div>
+          <span class="assignee-count">${a.count}</span>
+        </div>`).join('');
+
+  // ── Riscos ────────────────────────────────────────────────────
+  const risks = d.risks || [];
+  $('risks-wrap').innerHTML = risks.length === 0
+    ? `<div class="empty">✅ Nenhum risco identificado neste período.</div>`
+    : risks.map(r => `
+        <div class="risk-${r.level}">
+          <div class="risk-item">
+            <div class="risk-icon">${r.level==='alto'?'🔴':'🟡'}</div>
+            <div class="risk-body">
+              <div class="risk-msg">${r.message}</div>
+              <div class="risk-keys">${(r.items||[]).join(' • ')}</div>
+            </div>
+          </div>
+        </div>`).join('');
+
+  // ── Ações recomendadas ────────────────────────────────────────
+  const actions = d.recommended_actions || [];
+  $('actions-wrap').innerHTML = actions.length === 0
+    ? `<div class="empty">Nenhuma ação identificada.</div>`
+    : actions.map(a => `<div class="action-item">${a}</div>`).join('');
+}
+
+// ─── Copy Markdown ────────────────────────────────────────────
+function copyMarkdown() {
+  if (!window._data) return;
+  const d = window._data;
+  const s = d.summary;
+  const gen = new Date(d.meta.generated_at).toLocaleString('pt-BR');
+  const open = (d.open_issues||[]).map(i =>
+    `| [${i.key}](${i.url}) | ${i.summary} | ${i.priority} | ${i.status} | ${i.assignee} |`
+  ).join('\n');
+  const crits = (d.critical_recent||[]).map(i =>
+    `| [${i.key}](${i.url}) | ${i.summary} | ${i.priority} | ${i.status} |`
+  ).join('\n');
+  const risks = (d.risks||[]).map(r => `- ${r.level==='alto'?'🔴':'🟡'} ${r.message}`).join('\n');
+  const actions = (d.recommended_actions||[]).map(a => `- ${a}`).join('\n');
+
+  const md = `# Weekly Ops Report — Infra Core & Crédito
+> Gerado em: ${gen}
+
+## KPIs
+| Métrica | Valor |
+|---|---|
+| Chamados na semana | ${s.total_week} |
+| Resolvidos na semana | ${s.resolved_week} |
+| Em aberto (total) | ${s.open_total} |
+| Críticos em aberto | ${s.critical_open} |
+| Incidentes na semana | ${s.incidents_week} |
+
+## Principais Incidentes & Eventos Críticos
+| Chamado | Descrição | Prioridade | Status |
+|---|---|---|---|
+${crits || '| — | Nenhum crítico identificado | — | — |'}
+
+## Pendências Abertas
+| Chamado | Descrição | Prioridade | Status | Responsável |
+|---|---|---|---|---|
+${open || '| — | Nenhuma pendência aberta | — | — | — |'}
+
+## Riscos & Atenções
+${risks || '✅ Nenhum risco identificado.'}
+
+## Ações Recomendadas
+${actions}
+`;
+
+  navigator.clipboard.writeText(md)
+    .then(() => toast('✅ Markdown copiado!'))
+    .catch(() => toast('❌ Falha ao copiar'));
+}
+
+// ─── Export HTML ──────────────────────────────────────────────
+function exportHTML() {
+  const html = `<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<title>Weekly Ops Report</title>
+<style>
+body{font-family:Arial,sans-serif;max-width:900px;margin:32px auto;color:#1a1a1a;font-size:14px}
+h1{font-size:20px;border-bottom:3px solid #0D1B2A;padding-bottom:8px}
+h2{font-size:14px;color:#E8620A;margin:28px 0 10px;text-transform:uppercase;letter-spacing:.5px}
+table{width:100%;border-collapse:collapse;margin-bottom:16px}
+th{background:#0D1B2A;color:#fff;padding:8px 10px;text-align:left;font-size:12px}
+td{padding:8px 10px;border-bottom:1px solid #e0e0e0;font-size:13px}
+tr:nth-child(even)td{background:#f8f8f8}
+.kpi-row{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+.kpi{background:#0D1B2A;color:#fff;border-radius:8px;padding:16px;min-width:130px}
+.kpi-val{font-size:28px;font-weight:800}
+.kpi-lbl{font-size:11px;opacity:.7;text-transform:uppercase}
+.risk-alto{border-left:4px solid #E53935;padding:8px 12px;margin:6px 0;background:#fff5f5}
+.risk-medio{border-left:4px solid #FB8C00;padding:8px 12px;margin:6px 0;background:#fffbf0}
+.action{padding:8px 12px;border-left:4px solid #0D1B2A;margin:4px 0;background:#f0f4f8}
+a{color:#00A3B0}
+</style>
+</head>
+<body>
+${document.getElementById('app').innerHTML}
+</body>
+</html>`;
+
+  const blob = new Blob([html], {type:'text/html'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `weekly-ops-report-${new Date().toISOString().slice(0,10)}.html`;
+  a.click();
+  toast('⬇ HTML exportado!');
+}
+
+// ─── Bootstrap ────────────────────────────────────────────────
+async function init() {
+  const REPORT_URL = './data/report.json';
+  try {
+    const resp = await fetch(REPORT_URL + '?v=' + Date.now());
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}: ${resp.statusText}`);
+    const data = await resp.json();
+    window._data = data;
+
+    $('loader').style.opacity = '0';
+    setTimeout(() => $('loader').style.display = 'none', 400);
+    $('app').style.display = 'block';
+    render(data);
+  } catch(err) {
+    $('loader').style.display = 'none';
+    $('app').style.display   = 'block';
+    $('error-state').style.display = 'block';
+    $('kpi-row').style.display = 'none';
+    let title = 'Falha ao carregar relatório';
+    let msg   = err.message;
+    if (err.message.includes('Failed to fetch') || err.message.includes('NetworkError'))
+      msg = 'Sem conexão ou o arquivo data/report.json não foi encontrado. Verifique o deploy.';
+    else if (err.message.includes('JSON'))
+      msg = 'O arquivo report.json está malformado ou vazio.';
+    $('err-title').textContent = title;
+    $('err-msg').textContent   = msg;
+    console.error('[WeeklyReport]', err);
+  }
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
